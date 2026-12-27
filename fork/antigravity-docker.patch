@@ -34,7 +34,8 @@ index c3741ea..26ad41e 100644
  import type { ModelCatalogEntry } from "@rakazo/contracts";
  import { ConnectionSetupError } from "@rakazo/contracts";
  import type { PrismaClient } from "@rakazo/db";
-@@ -42,6 +44,10 @@ export function connectablePersonalCli(provider: string): PersonalCliConnectionIJ  * checkout), never inside Docker containers that lack the host CLI binary and OS keychain.
+@@ -42,6 +44,10 @@ export function connectablePersonalCli(provider: string): PersonalCliConnectionI
+  * checkout), never inside Docker containers that lack the host CLI binary and OS keychain.
   */
  export function isPersonalCliHostEligible(): boolean {
 +  // Fork patch: an image that ships the Antigravity CLI may use it on a single-account
