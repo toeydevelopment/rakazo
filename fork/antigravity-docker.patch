@@ -1,8 +1,8 @@
-diff --git a/infra/compose/Dockerfile b/infra/compose/Dockerfile
-index e1db1ba..f190acb 100644
---- a/infra/compose/Dockerfile
-+++ b/infra/compose/Dockerfile
-@@ -82,7 +82,7 @@ RUN /tmp/apt-security.sh
+diff --git i/infra/compose/Dockerfile w/infra/compose/Dockerfile
+index e79c3088..ef1fd84f 100644
+--- i/infra/compose/Dockerfile
++++ w/infra/compose/Dockerfile
+@@ -114,7 +114,7 @@ RUN /tmp/apt-security.sh
  # Node bundles its own CA roots, but agent CLIs the server starts (such as `agy`) verify TLS
  # against the system store, which the slim base image leaves empty.
  RUN apt-get update && apt-get upgrade -y --no-install-recommends \
@@ -11,8 +11,8 @@ index e1db1ba..f190acb 100644
    && rm -rf /var/lib/apt/lists/*
  # Managed stdio package installs need npm; the Node image bundles an older copy.
  RUN npm install --global --ignore-scripts npm@11.21.2 && npm cache clean --force
-@@ -95,6 +95,11 @@ COPY --link --from=deps /app /app
- COPY --link --from=build /app /app
+@@ -138,6 +138,11 @@ COPY --link --chmod=755 infra/sandboxes/computer infra/sandboxes/computer
+ COPY --link --chmod=755 infra/sandboxes/supervisor infra/sandboxes/supervisor
  COPY --from=denoland/deno:bin-2.9.9@sha256:74bca2de49326b26819757c96ba4f88a1dc38e4e63e02793a34891a5f5e704b9 /deno /usr/local/bin/deno
  RUN install -d -m 750 -o node -g node /data /app/apps/web/node_modules/.vite-temp /app/apps/web/asset-archive /run/ingress
 +# Fork patch: ship Google's official Antigravity CLI for single-account Docker stacks.
@@ -23,18 +23,18 @@ index e1db1ba..f190acb 100644
  # Last root step, so a cached earlier layer cannot be the filesystem that ships. Also checks
  # the final rootfs for credentials before any layer is pushed to a registry.
  RUN /tmp/apt-security.sh --check && rm -f /tmp/apt-security.sh && bash infra/compose/check-image.sh /
-diff --git a/packages/adapters/src/cli-models/personal-cli-connections.ts b/packages/adapters/src/cli-models/personal-cli-connections.ts
-index c3741ea..26ad41e 100644
---- a/packages/adapters/src/cli-models/personal-cli-connections.ts
-+++ b/packages/adapters/src/cli-models/personal-cli-connections.ts
+diff --git i/packages/adapters/src/cli-models/personal-cli-connections.ts w/packages/adapters/src/cli-models/personal-cli-connections.ts
+index 087e80e7..32bf5831 100644
+--- i/packages/adapters/src/cli-models/personal-cli-connections.ts
++++ w/packages/adapters/src/cli-models/personal-cli-connections.ts
 @@ -1,4 +1,6 @@
  import { existsSync } from "node:fs";
 +import { homedir } from "node:os";
 +import { join } from "node:path";
- import type { ModelCatalogEntry } from "@rakazo/contracts";
+ import type { ModelCatalogEntry, ThinkingLevel } from "@rakazo/contracts";
  import { ConnectionSetupError } from "@rakazo/contracts";
  import type { PrismaClient } from "@rakazo/db";
-@@ -42,6 +44,10 @@ export function connectablePersonalCli(provider: string): PersonalCliConnectionI
+@@ -84,6 +86,10 @@ function connectablePersonalClis(): readonly PersonalCliDescriptor[] {
   * checkout), never inside Docker containers that lack the host CLI binary and OS keychain.
   */
  export function isPersonalCliHostEligible(): boolean {
